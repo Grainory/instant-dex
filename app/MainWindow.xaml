@@ -59,20 +59,9 @@
 
     <Border Grid.Column="0" Background="{DynamicResource SidebarBrush}" BorderBrush="{DynamicResource LineBrush}" BorderThickness="0,0,1,0">
       <DockPanel Margin="16,20,16,16">
-        <StackPanel DockPanel.Dock="Top">
-          <StackPanel Orientation="Horizontal" Margin="2,2,0,28">
-            <Border Width="40" Height="40" Background="#FFFFFF" BorderBrush="{DynamicResource LineBrush}" BorderThickness="1" CornerRadius="10" Padding="3">
-              <Image Source="Assets/instant-dex-logo.png" Stretch="Uniform" ToolTip="Instant Dex" />
-            </Border>
-            <StackPanel Margin="9,0,0,0" VerticalAlignment="Center">
-              <TextBlock Text="DeX Bridge" FontSize="15" FontWeight="SemiBold" />
-              <TextBlock Text="Samsung desktop" FontSize="12" Foreground="{DynamicResource MutedBrush}" />
-            </StackPanel>
-          </StackPanel>
-          <Border Background="{DynamicResource SelectionBrush}" CornerRadius="8" Padding="11,10">
-            <StackPanel Orientation="Horizontal"><TextBlock Text="⌂" FontSize="17" Width="26"/><TextBlock Text="Overview" FontSize="14" FontWeight="SemiBold" VerticalAlignment="Center"/></StackPanel>
-          </Border>
-        </StackPanel>
+        <Border DockPanel.Dock="Top" Background="{DynamicResource SelectionBrush}" CornerRadius="8" Padding="11,10">
+          <StackPanel Orientation="Horizontal"><TextBlock Text="⌂" FontSize="17" Width="26"/><TextBlock Text="Overview" FontSize="14" FontWeight="SemiBold" VerticalAlignment="Center"/></StackPanel>
+        </Border>
 
         <Border DockPanel.Dock="Bottom" Background="{DynamicResource PanelBrush}" BorderBrush="{DynamicResource LineBrush}" BorderThickness="1" CornerRadius="10" Padding="12">
           <StackPanel>
