@@ -3,7 +3,7 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Title="Instant Dex · Samsung DeX Control" Height="760" Width="1280" MinHeight="660" MinWidth="960"
         WindowStartupLocation="CenterScreen" Background="{DynamicResource CanvasBrush}"
-        Foreground="{DynamicResource TextBrush}" Loaded="Window_Loaded" Closing="Window_Closing">
+        Foreground="{DynamicResource TextBrush}" Icon="Assets/instant-dex.ico" Loaded="Window_Loaded" Closing="Window_Closing">
   <Window.Resources>
     <Style x:Key="SectionTitle" TargetType="TextBlock">
       <Setter Property="FontSize" Value="18" />
@@ -61,8 +61,8 @@
       <DockPanel Margin="16,20,16,16">
         <StackPanel DockPanel.Dock="Top">
           <StackPanel Orientation="Horizontal" Margin="2,2,0,28">
-            <Border Width="32" Height="32" Background="{DynamicResource AccentBrush}" CornerRadius="8">
-              <TextBlock Text="D" Foreground="{DynamicResource AccentTextBrush}" FontSize="19" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center" />
+            <Border Width="40" Height="40" Background="#FFFFFF" BorderBrush="{DynamicResource LineBrush}" BorderThickness="1" CornerRadius="10" Padding="3">
+              <Image Source="Assets/instant-dex-logo.png" Stretch="Uniform" ToolTip="Instant Dex" />
             </Border>
             <StackPanel Margin="9,0,0,0" VerticalAlignment="Center">
               <TextBlock Text="DeX Bridge" FontSize="15" FontWeight="SemiBold" />

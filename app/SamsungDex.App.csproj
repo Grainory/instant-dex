@@ -7,6 +7,7 @@
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <AssemblyName>InstantDex</AssemblyName>
+    <ApplicationIcon>Assets\instant-dex.ico</ApplicationIcon>
     <AssemblyTitle>Instant Dex</AssemblyTitle>
     <Product>Instant Dex</Product>
     <Company>Grainory</Company>
@@ -14,4 +15,8 @@
     <Description>Windows control app for Samsung DeX virtual displays and ADB + Scrcpy streaming.</Description>
     <RootNamespace>SamsungDex.Control</RootNamespace>
   </PropertyGroup>
+  <ItemGroup>
+    <Resource Include="Assets\instant-dex.ico" />
+    <Resource Include="Assets\instant-dex-logo.png" />
+  </ItemGroup>
 </Project>
