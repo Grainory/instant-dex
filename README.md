@@ -63,6 +63,21 @@ Samsung phone ── USB / ADB ──> Instant Dex ──> virtual display
 - Android Platform Tools (`adb`) and Scrcpy 3.0 or newer. Instant Dex can install them through WinGet if they are missing.
 - The downloaded app is self-contained. Building from source requires the .NET 8 SDK.
 
+### Samsung device compatibility
+
+Instant Dex lists Samsung phones that ADB can identify. These common model patterns are recognized:
+
+| Device family | Example model pattern |
+| :--- | :--- |
+| Galaxy S25 Ultra | `SM-S938*` |
+| Galaxy S24 Ultra | `SM-S928*` |
+| Galaxy S23 Ultra | `SM-S918*` |
+| Galaxy Z Fold 6 | `SM-F956*` |
+| Galaxy Z Fold 5 | `SM-F946*` |
+| Other Samsung Galaxy phones | Detected from the Samsung manufacturer and model reported by ADB |
+
+Model suffixes vary by region. Other Samsung phones may also work if their Android version supports desktop mode and virtual displays.
+
 ### Display and stream settings
 
 The app launches Scrcpy with these settings:
