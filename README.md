@@ -42,6 +42,94 @@ The original PowerShell bridge is still included for automated setups:
 .\dex-monitor.ps1 -Resolution 1920x1080 -Dpi 220 -Bitrate 40M
 ```
 
+## Technical reference
+
+### How the connection works
+
+Instant Dex sends display settings to the phone through Android Debug Bridge (ADB), then starts Scrcpy with the selected video and input options. The phone creates a virtual display, and Scrcpy streams that display to a Windows window. Keyboard and mouse input use Scrcpy's HID support.
+
+```text
+Samsung phone ── USB / ADB ──> Instant Dex ──> virtual display
+                                      │              │
+                                      └── Scrcpy <───┘
+                                             │
+                                             └── video + HID input ──> Windows
+```
+
+### Windows and phone requirements
+
+- Windows 10 or 11, 64-bit.
+- A Samsung phone with USB debugging enabled. Approve this computer on the phone when prompted.
+- Android Platform Tools (`adb`) and Scrcpy 3.0 or newer. Instant Dex can install them through WinGet if they are missing.
+- The downloaded app is self-contained. Building from source requires the .NET 8 SDK.
+
+### Display and stream settings
+
+The app launches Scrcpy with these settings:
+
+| Setting | Description |
+| :--- | :--- |
+| Resolution | Auto uses the primary Windows display; preset and saved custom sizes create a virtual phone display. |
+| DPI | Sets the virtual display's Android interface density. |
+| Bitrate | Controls video quality and USB bandwidth use. |
+| Codec | H.265 is more bandwidth-efficient; H.264 is available as an alternative. |
+| Frame rate | Caps the stream at 60, 90, or 120 fps, or leaves it uncapped. |
+| Window mode | Opens Scrcpy fullscreen or windowed. |
+
+Scrcpy reads these settings when it starts. Restart a running session to apply changes.
+
+### Legacy script parameters
+
+The PowerShell bridge accepts the following options:
+
+| Parameter | Default | Purpose |
+| :--- | :--- | :--- |
+| `-Resolution` | `auto` | Uses the primary display or a specified size such as `1920x1080`. |
+| `-Dpi` | `0` | Sets the virtual display density. |
+| `-Bitrate` | `40M` | Sets Scrcpy video bitrate; accepts `K` or `M` suffixes. |
+| `-Fullscreen` | `$true` | Opens the Scrcpy session fullscreen. |
+| `-FlexDisplay` | `$false` | Resizes the virtual display to match the Scrcpy window. |
+| `-CustomAdbPath` | — | Specifies the path to `adb.exe`. |
+| `-CustomScrcpyPath` | — | Specifies the path to `scrcpy.exe`. |
+
+Example:
+
+```powershell
+.\dex-monitor.ps1 -Resolution 1920x1080 -Dpi 220 -Bitrate 50M -Fullscreen:$false
+```
+
+### Scrcpy keyboard shortcuts
+
+When the Scrcpy window is focused:
+
+| Shortcut | Action |
+| :--- | :--- |
+| `F11` or `Alt + F` | Toggle fullscreen. |
+| `Alt + G` | Fit a windowed session to the display's pixel size. |
+| `Alt + Q` | Close the Scrcpy session. |
+| `Alt + P` | Turn the phone screen off or on while streaming. |
+| `Alt + H` | Send the Android Home action. |
+| `Alt + B` or right-click | Send the Android Back action. |
+| `Alt + S` | Open the Android app switcher. |
+
+### Troubleshooting
+
+- **ADB reports `unauthorized`:** Unlock the phone and approve the USB debugging prompt. Select **Always allow from this computer** if you want to avoid repeating it.
+- **Scrcpy or ADB is missing:** Choose **Install tools** in Instant Dex, or install `Google.PlatformTools` and `Genymobile.scrcpy` with WinGet.
+- **The image looks soft in a window:** Try fullscreen or use `Alt + G` to match the Scrcpy window to the display's pixel size.
+- **The phone is not detected:** Check the USB cable, enable USB debugging, and make sure Windows can see the device through ADB.
+
+### Project layout
+
+```text
+instant-dex/
+├── app/                 # WPF control app
+├── dex-monitor.ps1      # Legacy PowerShell bridge
+├── start-dex.bat        # Legacy script launcher
+├── LICENSE
+└── README.md
+```
+
 ## License
 
 Instant Dex is released under the MIT License. See [LICENSE](LICENSE).
