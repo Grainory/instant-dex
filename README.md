@@ -1,19 +1,19 @@
-# Samsung DeX – Scrcpy Auto-Bridge
+# Instant Dex – Samsung DeX Desktop Control
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 [![Platform: Windows 10 / 11](https://img.shields.io/badge/Platform-Windows%2010%20%2F%2011-blue.svg)](https://microsoft.com/windows)
 [![Scrcpy: v3.0+](https://img.shields.io/badge/Scrcpy-v3.0+-teal.svg)](https://github.com/Genymobile/scrcpy)
-[![Target: Galaxy S24U / S25U](https://img.shields.io/badge/Samsung-Galaxy%20S24U%20%2F%20S25U-purple.svg)](https://www.samsung.com)
+[![Samsung Galaxy](https://img.shields.io/badge/Samsung-Galaxy-purple.svg)](https://www.samsung.com)
 
-Autonomous desktop mode launcher and virtual display pipeline connecting **Samsung Galaxy S24 Ultra & S25 Ultra** devices to **Windows laptops** via **Scrcpy** over low-latency USB 3.0.
+Native Windows control panel for configuring **Samsung DeX virtual displays** and managing **ADB + Scrcpy** streaming over USB.
 
 ---
 
 ## Overview
 
-Following the deprecation of Samsung's legacy "DeX for PC" desktop application on newer One UI builds (One UI 6 and 7), launching a dedicated desktop environment over a standard USB cable typically requires manual configuration, third-party adapters, or lossy wireless projection.
+Following the deprecation of Samsung's legacy "DeX for PC" desktop application on newer One UI builds, launching a dedicated desktop environment over USB often requires manual configuration or separate command-line tools.
 
-This utility automates the entire bridge: it monitors for device connections over ADB, queries the host laptop's native hardware display resolution, injects Android desktop flags, and instantiates an isolated high-bitrate virtual display surface with 1:1 hardware pixel mapping.
+Instant Dex brings the bridge into a focused desktop app: it discovers Samsung phones through ADB, applies Android desktop-mode settings, and launches Scrcpy with a configurable virtual display and stream profile. The interface keeps connection status, image quality, display sizing, and session controls together. The original PowerShell automation remains available for command-line workflows.
 
 ### Architecture
 
@@ -50,12 +50,12 @@ This utility automates the entire bridge: it monitors for device connections ove
 
 ### Key Capabilities
 
-- **Autonomous Hot-Plug Detection**: Continuously monitors the ADB daemon for device attachment. As soon as an authorized Galaxy flagship is detected, the session launches automatically.
-- **Dynamic Display Resolution Matching**: Uses native Win32 GDI calls (`DESKTOPHORZRES`/`DESKTOPVERTRES`) to read the host screen's physical hardware dimensions, avoiding Windows DWM display scaling interpolation blur.
-- **Hardware-Accelerated Streaming**: Routes video over hardware H.265 at **40 Mbps** bitrate, eliminating compression artifacts and maintaining sharp text contours.
-- **Integer Pixel Density Scaling**: Automatically computes integer `mdpi` density scaling (160 DPI on $\le 1200\text{p}$, 220 DPI on $1440\text{p}/1600\text{p}$) for true 1:1 subpixel rendering.
-- **HID Peripheral Passthrough**: Captures and routes physical laptop keyboard events via UHID and provides high-precision mouse pointer integration.
-- **Lifecycle Management**: Automatically detects device disconnection, cleans up orphan processes, and re-arms the listener loop.
+- **ADB Device Discovery**: Scans connected Samsung devices and reports USB debugging authorization state.
+- **Configurable Virtual Display**: Select common or custom display resolutions and interface density.
+- **Live Stream Profiles**: Choose H.264 or H.265, frame-rate limit, bitrate, and fullscreen or windowed mode.
+- **Session Management**: Start DeX, restart a running session to apply profile changes, or stop the stream.
+- **Monochrome Light and Dark Themes**: Switch appearances from the app; the latest choice is saved between launches.
+- **Keyboard and Mouse Passthrough**: Launch Scrcpy with HID controls enabled.
 
 ---
 
@@ -88,19 +88,30 @@ winget install Google.PlatformTools Genymobile.scrcpy
 
 ## Quick Start
 
-1. Clone or download the repository:
+1. Download the Windows executable from [the latest release](https://github.com/Grainory/instant-dex/releases/latest).
+
+   Or clone the source:
    ```powershell
-   git clone https://github.com/Grainory/samsung-dex-scrcpy.git
-   cd samsung-dex-scrcpy
+   git clone https://github.com/Grainory/instant-dex.git
+   cd instant-dex
    ```
 
-2. Double-click **`start-dex.bat`** (or execute via PowerShell):
+2. Run `InstantDex.exe`, or start the app from source with the .NET 8 SDK:
    ```powershell
-   .\dex-monitor.ps1
+   dotnet run --project .\app\SamsungDex.App.csproj
    ```
-   *(On first run, it will automatically install ADB and Scrcpy if they are not already present).*
 
-3. Connect your Galaxy S24 Ultra or S25 Ultra via USB. The bridge will automatically detect your phone, resolve your laptop's screen resolution, and launch fullscreen desktop mode.
+3. Connect a Samsung phone over USB, enable USB debugging, and approve the authorization prompt. If ADB or Scrcpy is missing, choose **Install tools** in the app.
+
+---
+
+## Desktop App
+
+Instant Dex is a compact Windows control app with a monochrome interface, saved Light/Dark themes, and a device-first layout. It can install Android Platform Tools and Scrcpy through WinGet, detect connected Samsung devices, and configure resolution, bitrate, codec, frame-rate limit, DPI, and display mode. The main action starts, stops, or restarts the session based on its current state and profile.
+
+Custom resolutions and DPI values are saved locally and can be removed from their menus. See [app/README.md](app/README.md) for development details.
+
+The original command-line bridge scripts remain in the repository for automated or terminal-based workflows.
 
 ---
 
@@ -150,11 +161,13 @@ When focused inside the active Scrcpy desktop session:
 | :--- | :--- |
 | `F11` or `Alt + F` | Toggle Fullscreen / Windowed presentation |
 | `Alt + G` | Snap window to 1:1 pixel-perfect resolution (windowed mode) |
-| `Alt + Q` | Terminate session |
+| `Alt + Q` | Close the Scrcpy session |
 | `Alt + P` | Toggle phone screen power state (keeps desktop streaming) |
 | `Alt + H` | Trigger HOME button |
 | `Alt + B` / Right-click | Trigger BACK action |
 | `Alt + S` | Open App Switcher (Recent Apps) |
+
+After closing a session with `Alt + Q`, the monitor waits until you unplug and reconnect the phone before launching again.
 
 ---
 
@@ -173,12 +186,12 @@ When focused inside the active Scrcpy desktop session:
 ## Project Structure
 
 ```
-samsung-dex-scrcpy/
-├── dex-monitor.ps1          # Core ADB watcher, auto-installer, and virtual display engine
-├── start-dex.bat            # 1-click launcher with automatic dependency installation
-├── .gitignore               # Repository ignore specifications
+instant-dex/
+├── app/                     # WPF control app and development notes
+├── dex-monitor.ps1          # Legacy ADB watcher and virtual display engine
+├── start-dex.bat            # Legacy one-click script launcher
 ├── LICENSE                  # MIT License
-└── README.md                # Technical documentation
+└── README.md                # Project overview and setup guide
 ```
 
 ---

@@ -8,3 +8,9 @@ Desktop.ini
 # Temp
 tmp/
 temp/
+
+# .NET build output
+**/bin/
+**/obj/
+**/publish/
+artifacts/

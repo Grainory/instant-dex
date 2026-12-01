@@ -183,6 +183,7 @@ Write-Host ""
 
 $scrcpyProcess = $null
 $lastReportedState = ""
+$suppressedSerial = $null
 
 while ($true) {
     if (-not $scrcpyPath) {
@@ -245,12 +246,21 @@ while ($true) {
     if ($scrcpyProcess -ne $null -and $scrcpyProcess.HasExited) {
         Write-Host "[-] Scrcpy session ended." -ForegroundColor Gray
         $scrcpyProcess = $null
+        if ($targetDevice) {
+            # Do not immediately relaunch after the user closes Scrcpy (for example, Alt+Q).
+            $suppressedSerial = $targetDevice.Serial
+        }
         $lastReportedState = ""
     }
 
     if ($targetDevice -ne $null) {
         if ($scrcpyProcess -eq $null) {
-            if (-not $scrcpyPath) {
+            if ($suppressedSerial -eq $targetDevice.Serial) {
+                if ($lastReportedState -ne "stopped") {
+                    Write-Host "[*] Session stopped. Unplug and reconnect the phone to launch again." -ForegroundColor DarkGray
+                    $lastReportedState = "stopped"
+                }
+            } elseif (-not $scrcpyPath) {
                 Write-Host "[!] Samsung device connected ($($targetDevice.Serial)), but scrcpy is not installed!" -ForegroundColor Red
                 Write-Host "    Run install-prerequisites.bat to install it." -ForegroundColor Yellow
                 Start-Sleep -Seconds 5
@@ -302,6 +312,7 @@ while ($true) {
             $lastReportedState = "running"
         }
     } else {
+        $suppressedSerial = $null
         if ($scrcpyProcess -ne $null) {
             Write-Host "[-] Device disconnected. Closing Scrcpy..." -ForegroundColor Yellow
             try {

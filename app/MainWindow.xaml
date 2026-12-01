@@ -1,0 +1,209 @@
+<Window x:Class="SamsungDex.Control.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Instant Dex · Samsung DeX Control" Height="760" Width="1280" MinHeight="660" MinWidth="960"
+        WindowStartupLocation="CenterScreen" Background="{DynamicResource CanvasBrush}"
+        Foreground="{DynamicResource TextBrush}" Loaded="Window_Loaded" Closing="Window_Closing">
+  <Window.Resources>
+    <Style x:Key="SectionTitle" TargetType="TextBlock">
+      <Setter Property="FontSize" Value="18" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+      <Setter Property="Margin" Value="0,0,0,3" />
+    </Style>
+    <Style x:Key="FieldLabel" TargetType="TextBlock">
+      <Setter Property="FontSize" Value="13" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+      <Setter Property="Foreground" Value="{DynamicResource MutedBrush}" />
+      <Setter Property="Margin" Value="0,0,0,8" />
+    </Style>
+    <Style x:Key="Card" TargetType="Border">
+      <Setter Property="Background" Value="{DynamicResource PanelBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource LineBrush}" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="CornerRadius" Value="{StaticResource CardCornerRadius}" />
+      <Setter Property="Padding" Value="20" />
+    </Style>
+    <DataTemplate x:Key="DisplayOptionTemplate">
+      <Grid MinHeight="26">
+        <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+        <TextBlock Text="{Binding Label}" VerticalAlignment="Center" />
+        <Button Grid.Column="1" Content="×" Tag="{Binding}" Width="24" Height="24" Padding="0" FontSize="17" FontWeight="Normal" Background="Transparent" BorderThickness="0" ToolTip="Remove custom option" Click="DeleteCustomOption_Click">
+          <Button.Style>
+            <Style TargetType="Button" BasedOn="{StaticResource DexButton}">
+              <Setter Property="Visibility" Value="Collapsed" />
+              <Style.Triggers>
+                <DataTrigger Binding="{Binding IsCustom}" Value="True">
+                  <Setter Property="Visibility" Value="Hidden" />
+                </DataTrigger>
+                <DataTrigger Binding="{Binding RelativeSource={RelativeSource AncestorType=ComboBoxItem}, Path=IsMouseOver}" Value="True">
+                  <Setter Property="Visibility" Value="Visible" />
+                </DataTrigger>
+                <DataTrigger Binding="{Binding IsCustom}" Value="False">
+                  <Setter Property="Visibility" Value="Collapsed" />
+                </DataTrigger>
+              </Style.Triggers>
+            </Style>
+          </Button.Style>
+        </Button>
+      </Grid>
+    </DataTemplate>
+    <Style TargetType="ComboBox" BasedOn="{StaticResource DexComboBox}" />
+    <Style TargetType="Button" BasedOn="{StaticResource DexButton}" />
+  </Window.Resources>
+
+  <Grid>
+    <Grid.ColumnDefinitions>
+      <ColumnDefinition Width="194" />
+      <ColumnDefinition Width="*" />
+    </Grid.ColumnDefinitions>
+
+    <Border Grid.Column="0" Background="{DynamicResource SidebarBrush}" BorderBrush="{DynamicResource LineBrush}" BorderThickness="0,0,1,0">
+      <DockPanel Margin="16,20,16,16">
+        <StackPanel DockPanel.Dock="Top">
+          <StackPanel Orientation="Horizontal" Margin="2,2,0,28">
+            <Border Width="32" Height="32" Background="{DynamicResource AccentBrush}" CornerRadius="8">
+              <TextBlock Text="D" Foreground="{DynamicResource AccentTextBrush}" FontSize="19" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center" />
+            </Border>
+            <StackPanel Margin="9,0,0,0" VerticalAlignment="Center">
+              <TextBlock Text="DeX Bridge" FontSize="15" FontWeight="SemiBold" />
+              <TextBlock Text="Samsung desktop" FontSize="12" Foreground="{DynamicResource MutedBrush}" />
+            </StackPanel>
+          </StackPanel>
+          <Border Background="{DynamicResource SelectionBrush}" CornerRadius="8" Padding="11,10">
+            <StackPanel Orientation="Horizontal"><TextBlock Text="⌂" FontSize="17" Width="26"/><TextBlock Text="Overview" FontSize="14" FontWeight="SemiBold" VerticalAlignment="Center"/></StackPanel>
+          </Border>
+        </StackPanel>
+
+        <Border DockPanel.Dock="Bottom" Background="{DynamicResource PanelBrush}" BorderBrush="{DynamicResource LineBrush}" BorderThickness="1" CornerRadius="10" Padding="12">
+          <StackPanel>
+            <TextBlock Text="Connection" FontSize="13" FontWeight="SemiBold" />
+            <TextBlock x:Name="SidebarStatus" Text="Looking for your phone" FontSize="13" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Margin="0,6,0,0" />
+          </StackPanel>
+        </Border>
+      </DockPanel>
+    </Border>
+
+    <ScrollViewer Grid.Column="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+      <Grid Margin="24" MaxWidth="1320" HorizontalAlignment="Stretch">
+        <Grid.RowDefinitions>
+          <RowDefinition Height="Auto" />
+          <RowDefinition Height="Auto" />
+          <RowDefinition Height="Auto" />
+          <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <Grid Grid.Row="0" Margin="0,0,0,24">
+          <StackPanel VerticalAlignment="Center">
+            <TextBlock Text="Samsung DeX" FontSize="27" FontWeight="SemiBold" />
+            <TextBlock Text="Connect your phone and tune the stream." FontSize="14" Foreground="{DynamicResource MutedBrush}" Margin="0,4,0,0" />
+          </StackPanel>
+          <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+            <TextBlock x:Name="TopStatus" Text="Looking for device" FontSize="13" Foreground="{DynamicResource MutedBrush}" VerticalAlignment="Center" Margin="0,0,18,0" />
+            <Border Background="{DynamicResource PanelBrush}" BorderBrush="{DynamicResource LineBrush}" BorderThickness="1" CornerRadius="9" Padding="3">
+              <StackPanel Orientation="Horizontal">
+                <Button x:Name="DarkThemeButton" Style="{StaticResource DexThemeSegmentLeft}" Content="Dark" Padding="12,7" Click="DarkThemeButton_Click" />
+                <Button x:Name="LightThemeButton" Style="{StaticResource DexThemeSegmentRight}" Content="Light" Padding="12,7" Click="LightThemeButton_Click" />
+              </StackPanel>
+            </Border>
+          </StackPanel>
+        </Grid>
+
+        <Border Grid.Row="1" Style="{StaticResource Card}" Margin="0,0,0,24">
+          <Grid>
+            <Grid.ColumnDefinitions><ColumnDefinition Width="1.25*"/><ColumnDefinition Width="1*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+            <StackPanel Margin="0,0,24,0" VerticalAlignment="Center">
+              <TextBlock Text="Connected phone" Style="{StaticResource FieldLabel}" />
+              <TextBlock x:Name="DeviceLabel" Text="Connect a Samsung phone" FontSize="17" FontWeight="SemiBold" Margin="0,0,0,8" />
+              <ComboBox x:Name="DeviceCombo" SelectionChanged="DeviceCombo_SelectionChanged">
+                <ComboBox.ItemTemplate><DataTemplate><TextBlock Text="{Binding Label}" /></DataTemplate></ComboBox.ItemTemplate>
+              </ComboBox>
+              <TextBlock x:Name="DeviceHint" Text="USB debugging authorization is required" FontSize="12" Foreground="{DynamicResource MutedBrush}" Margin="0,7,0,0" />
+            </StackPanel>
+            <Border Grid.Column="1" BorderBrush="{DynamicResource LineBrush}" BorderThickness="1,0,0,0" Padding="24,0,0,0" Margin="0,0,24,0">
+              <StackPanel VerticalAlignment="Center">
+                <TextBlock Text="Session" Style="{StaticResource FieldLabel}" />
+                <TextBlock x:Name="SessionState" Text="Not running" FontSize="17" FontWeight="SemiBold" />
+                <TextBlock x:Name="SessionDetail" Text="Waiting for a device" FontSize="13" Foreground="{DynamicResource MutedBrush}" Margin="0,5,0,0" TextWrapping="Wrap" />
+              </StackPanel>
+            </Border>
+            <StackPanel Grid.Column="2" VerticalAlignment="Center" HorizontalAlignment="Right">
+              <Button x:Name="StartButton" MinWidth="184" Height="54" Padding="18,12" FontSize="16" Background="{DynamicResource AccentBrush}" Foreground="{DynamicResource AccentTextBrush}" BorderThickness="0" Click="StartButton_Click">
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center">
+                  <Path Data="M 0,0 L 12,7 L 0,14 Z" Fill="{DynamicResource AccentTextBrush}" Width="12" Height="14" Stretch="Fill" VerticalAlignment="Center" Margin="0,0,12,0" />
+                  <TextBlock x:Name="StartButtonLabel" Text="Start DeX" FontSize="16" FontWeight="SemiBold" Foreground="{DynamicResource AccentTextBrush}" VerticalAlignment="Center" />
+                </StackPanel>
+              </Button>
+              <Button x:Name="InstallButton" Content="Install tools" Height="46" Margin="0,8,0,0" Click="InstallButton_Click" Visibility="Collapsed" />
+              <StackPanel x:Name="RunningActions" Width="184" Visibility="Collapsed">
+                <Border Background="{DynamicResource PanelRaisedBrush}" BorderBrush="{DynamicResource LineBrush}" BorderThickness="1" CornerRadius="8" Padding="12,10">
+                  <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                    <Ellipse Width="8" Height="8" Fill="{DynamicResource TextBrush}" Margin="0,0,9,0" />
+                    <TextBlock Text="DeX is running" FontSize="14" FontWeight="SemiBold" VerticalAlignment="Center" />
+                  </StackPanel>
+                </Border>
+                <Grid Margin="0,6,0,0">
+                  <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                  <Button x:Name="RestartSessionButton" Content="Restart session" Height="36" Padding="10,6" FontSize="12" Click="RestartSessionButton_Click" />
+                  <Button x:Name="StopSessionButton" Grid.Column="1" Content="Stop" Height="36" Padding="10,6" FontSize="12" Margin="6,0,0,0" Click="StopSessionButton_Click" />
+                </Grid>
+              </StackPanel>
+            </StackPanel>
+          </Grid>
+        </Border>
+
+        <Grid Grid.Row="2" Margin="0,0,0,16">
+          <StackPanel>
+            <TextBlock Text="Stream settings" FontSize="19" FontWeight="SemiBold" />
+            <TextBlock Text="Choose the quality and display that fit your setup." FontSize="13" Foreground="{DynamicResource MutedBrush}" Margin="0,3,0,0" />
+          </StackPanel>
+          <Border HorizontalAlignment="Right" VerticalAlignment="Center" Background="{DynamicResource PanelBrush}" BorderBrush="{DynamicResource LineBrush}" BorderThickness="1" CornerRadius="8" Padding="10,7">
+            <TextBlock x:Name="PendingLabel" Text="Current profile" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource MutedBrush}" />
+          </Border>
+        </Grid>
+
+        <Grid x:Name="SettingsGrid" Grid.Row="3" SizeChanged="SettingsGrid_SizeChanged">
+          <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+          <Grid.ColumnDefinitions><ColumnDefinition Width="1.08*"/><ColumnDefinition Width="0.92*"/></Grid.ColumnDefinitions>
+
+          <Border x:Name="VideoCard" Style="{StaticResource Card}" Margin="0,0,8,0">
+            <StackPanel>
+              <TextBlock Text="Video" Style="{StaticResource SectionTitle}" />
+              <TextBlock Text="Control image clarity and responsiveness." FontSize="13" Foreground="{DynamicResource MutedBrush}" Margin="0,0,0,16" />
+              <Grid Margin="0,0,0,16">
+                <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                <StackPanel Margin="0,0,8,0"><TextBlock Text="Codec" Style="{StaticResource FieldLabel}"/><ComboBox x:Name="CodecCombo" SelectionChanged="Settings_Changed"><ComboBoxItem Content="H.265 · efficient"/><ComboBoxItem Content="H.264 · lower latency"/></ComboBox></StackPanel>
+                <StackPanel Grid.Column="1" Margin="8,0,0,0"><TextBlock Text="Frame rate limit" Style="{StaticResource FieldLabel}"/><ComboBox x:Name="FpsCombo" SelectionChanged="Settings_Changed"><ComboBoxItem Content="60 fps"/><ComboBoxItem Content="90 fps"/><ComboBoxItem Content="120 fps"/><ComboBoxItem Content="Unlimited"/></ComboBox></StackPanel>
+              </Grid>
+              <Grid>
+                <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                <StackPanel><TextBlock Text="Video bitrate" FontSize="14" FontWeight="SemiBold"/><TextBlock Text="Higher values use more USB bandwidth." FontSize="12" Foreground="{DynamicResource MutedBrush}" Margin="0,3,0,0"/></StackPanel>
+                <TextBlock x:Name="BitrateValue" Grid.Column="1" Text="40 Mbps" FontSize="18" FontWeight="SemiBold" VerticalAlignment="Center" />
+              </Grid>
+              <Slider x:Name="BitrateSlider" Minimum="4" Maximum="80" Value="40" TickFrequency="4" IsSnapToTickEnabled="True" Margin="0,13,0,3" ValueChanged="BitrateSlider_ValueChanged" />
+              <Grid><TextBlock Text="4 Mbps" FontSize="12" Foreground="{DynamicResource MutedBrush}"/><TextBlock Text="80 Mbps" FontSize="12" Foreground="{DynamicResource MutedBrush}" HorizontalAlignment="Right"/></Grid>
+            </StackPanel>
+          </Border>
+
+          <Border x:Name="DisplayCard" Grid.Column="1" Style="{StaticResource Card}" Margin="8,0,0,0">
+            <StackPanel>
+              <TextBlock Text="Display and input" Style="{StaticResource SectionTitle}" />
+              <TextBlock Text="Set the virtual desktop size and controls." FontSize="13" Foreground="{DynamicResource MutedBrush}" Margin="0,0,0,16" />
+              <StackPanel Margin="0,0,0,16"><TextBlock Text="Display resolution" Style="{StaticResource FieldLabel}"/><ComboBox x:Name="ResolutionCombo" ItemTemplate="{StaticResource DisplayOptionTemplate}" SelectionChanged="ResolutionCombo_SelectionChanged" /></StackPanel>
+              <Grid Margin="0,0,0,16">
+                <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                <StackPanel Margin="0,0,8,0"><TextBlock Text="Interface density" Style="{StaticResource FieldLabel}"/><ComboBox x:Name="DpiCombo" ItemTemplate="{StaticResource DisplayOptionTemplate}" SelectionChanged="DpiCombo_SelectionChanged" /></StackPanel>
+                <StackPanel Grid.Column="1" Margin="8,0,0,0"><TextBlock Text="Window mode" Style="{StaticResource FieldLabel}"/><ComboBox x:Name="WindowModeCombo" SelectionChanged="Settings_Changed"><ComboBoxItem Content="Fullscreen"/><ComboBoxItem Content="Windowed"/></ComboBox></StackPanel>
+              </Grid>
+              <Border Background="{DynamicResource PanelRaisedBrush}" CornerRadius="8" Padding="12">
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                  <TextBlock Text="Keyboard + mouse" FontSize="13" FontWeight="SemiBold" />
+                  <TextBlock Text="  HID passthrough enabled" FontSize="12" Foreground="{DynamicResource MutedBrush}" VerticalAlignment="Center" />
+                </StackPanel>
+              </Border>
+            </StackPanel>
+          </Border>
+        </Grid>
+      </Grid>
+    </ScrollViewer>
+  </Grid>
+</Window>
